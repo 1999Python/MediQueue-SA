@@ -1,38 +1,87 @@
-import { useEffect, useState } from 'react';
 
-function App() {
-  const [status, setStatus] = useState('Connecting...');
-  const [message, setMessage] = useState('');
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from 'react-router-dom';
 
-  useEffect(() => {
-    fetch('http://localhost:5000/api/health')
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Connection failed');
-        }
-        return response.json();
-      })
-      .then((data) => {
-        setStatus(data.status);
-        setMessage(data.message);
-      })
-      .catch(() => {
-        setStatus('Unavailable');
-        setMessage('Unable to connect to the backend');
-      });
-  }, []);
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
 
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import PatientDashboard from './pages/PatientDashboard';
+import StaffDashboard from './pages/StaffDashboard';
+import UnauthorisedPage from './pages/UnauthorisedPage';
+
+import './App.css';
+
+export default function App() {
   return (
-    <main>
-      <h1>MediQueue SA</h1>
-      <p>Better access. Better care.</p>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          {/* Public routes */}
+          <Route
+            path="/"
+            element={<Navigate to="/login" replace />}
+          />
 
-      <h2>System Connection Test</h2>
-      <p>Frontend: Operational</p>
-      <p>Backend: {status}</p>
-      <p>{message}</p>
-    </main>
+          <Route
+  path="/login"
+  element={<LoginPage key="patient" />}
+/>
+
+<Route
+  path="/staff/login"
+  element={<LoginPage key="staff" staffPortal />}
+/>
+
+          <Route
+            path="/register"
+            element={<RegisterPage />}
+          />
+
+          {/* Protected patient routes */}
+          <Route
+            element={
+              <ProtectedRoute allowedRoles={['patient']} />
+            }
+          >
+            <Route
+              path="/patient/dashboard"
+              element={<PatientDashboard />}
+            />
+          </Route>
+
+          {/* Protected hospital staff routes */}
+          <Route
+            element={
+              <ProtectedRoute allowedRoles={['staff']} />
+            }
+          >
+            <Route
+              path="/staff/dashboard"
+              element={<StaffDashboard />}
+            />
+          </Route>
+
+          {/* Unauthorised access */}
+          <Route element={<ProtectedRoute />}>
+            <Route
+              path="/unauthorised"
+              element={<UnauthorisedPage />}
+            />
+          </Route>
+
+          {/* Redirect unknown routes */}
+          <Route
+            path="*"
+            element={<Navigate to="/" replace />}
+          />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
-
-export default App;
