@@ -12,6 +12,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import PatientDashboard from './pages/PatientDashboard';
+import PatientAppointments from './pages/PatientAppointments';
 import StaffDashboard from './pages/StaffDashboard';
 import UnauthorisedPage from './pages/UnauthorisedPage';
 
@@ -29,14 +30,14 @@ export default function App() {
           />
 
           <Route
-  path="/login"
-  element={<LoginPage key="patient" />}
-/>
+            path="/login"
+            element={<LoginPage key="patient" />}
+          />
 
-<Route
-  path="/staff/login"
-  element={<LoginPage key="staff" staffPortal />}
-/>
+          <Route
+            path="/staff/login"
+            element={<LoginPage key="staff" staffPortal />}
+          />
 
           <Route
             path="/register"
@@ -52,6 +53,11 @@ export default function App() {
             <Route
               path="/patient/dashboard"
               element={<PatientDashboard />}
+            />
+
+            <Route
+              path="/patient/appointments"
+              element={<PatientAppointments />}
             />
           </Route>
 

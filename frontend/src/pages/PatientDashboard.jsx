@@ -30,7 +30,6 @@ export default function PatientDashboard() {
       <section className="dashboard-content">
         <h2>Welcome, {user.full_name}</h2>
         <p>Manage your hospital visits in one place.</p>
-       
 
         <div className="dashboard-grid">
           <article className="dashboard-card">
@@ -39,7 +38,11 @@ export default function PatientDashboard() {
               Select a hospital, department and available
               appointment time.
             </p>
-            <button disabled>Book appointment</button>
+            <button
+              onClick={() => navigate('/patient/appointments')}
+            >
+              Book appointment
+            </button>
           </article>
 
           <article className="dashboard-card">
@@ -47,7 +50,11 @@ export default function PatientDashboard() {
             <p>
               View, reschedule or cancel your appointments.
             </p>
-            <button disabled>View appointments</button>
+            <button
+              onClick={() => navigate('/patient/appointments')}
+            >
+              View appointments
+            </button>
           </article>
 
           <article className="dashboard-card">

@@ -321,3 +321,48 @@
 .portal-switch a:hover {
   background: #e3f1eb;
 }
+
+/* Patient appointment interface */
+.appointment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.appointment-form label {
+  font-weight: 600;
+}
+
+.appointment-form select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #b8c5bf;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #24332c;
+  font: inherit;
+}
+
+.appointment-form select:focus {
+  outline: 2px solid #176b48;
+  outline-offset: 2px;
+}
+
+.appointment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.dashboard-content [role="status"] {
+  color: #176b48;
+  font-weight: 600;
+}
+
+.dashboard-content [role="alert"] {
+  color: #b42318;
+  font-weight: 600;
+}

@@ -5,6 +5,8 @@ require('dotenv').config();
 
 const initialiseDatabase = require('./database/initialise');
 const authRoutes = require('./routes/authRoutes');
+const hospitalRoutes = require('./routes/hospitalRoutes');
+const appointmentRoutes = require('./routes/appointmentRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -27,6 +29,12 @@ app.get('/api/health', (req, res) => {
 
 // Authentication routes.
 app.use('/api/auth', authRoutes);
+
+// Hospital and department routes.
+app.use('/api/hospitals', hospitalRoutes);
+
+// Appointment routes.
+app.use('/api/appointments', appointmentRoutes);
 
 // Start the backend server.
 app.listen(PORT, () => {
