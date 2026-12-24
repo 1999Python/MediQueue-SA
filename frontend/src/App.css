@@ -366,3 +366,38 @@
   color: #b42318;
   font-weight: 600;
 }
+/* Staff appointment and availability interface */
+.appointment-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #b8c5bf;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.availability-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.availability-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #dce5e1;
+}
+
+.availability-row span:first-child {
+  flex: 1;
+}
+
+.availability-row button {
+  width: auto;
+}
+
+.dashboard-content > h2 {
+  margin-top: 28px;
+}

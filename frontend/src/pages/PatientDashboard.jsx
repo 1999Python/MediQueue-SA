@@ -1,15 +1,48 @@
 
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { apiRequest } from '../services/api';
 
 export default function PatientDashboard() {
-  const { user, logout } = useAuth();
+  const { user, token, logout } = useAuth();
   const navigate = useNavigate();
+
+  const [queue, setQueue] = useState([]);
+  const [showQueue, setShowQueue] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  async function loadQueue() {
+    setLoading(true);
+    setError('');
+
+    try {
+      const data = await apiRequest('/staff/my-queue', {
+        token
+      });
+
+      setQueue(data.queue);
+      setShowQueue(true);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
 
   function handleLogout() {
     logout();
     navigate('/login', { replace: true });
   }
+
+  const statusLabels = {
+    waiting: 'Waiting to be called',
+    called: 'Please proceed to reception',
+    in_service: 'In service',
+    completed: 'Appointment completed',
+    cancelled: 'Cancelled'
+  };
 
   return (
     <main className="dashboard-page">
@@ -63,9 +96,46 @@ export default function PatientDashboard() {
               View your queue number and current status
               after checking in.
             </p>
-            <button disabled>View queue status</button>
+            <button onClick={loadQueue} disabled={loading}>
+              {loading
+                ? 'Loading...'
+                : showQueue
+                  ? 'Refresh queue status'
+                  : 'View queue status'}
+            </button>
           </article>
         </div>
+
+        {error && <p role="alert">{error}</p>}
+
+        {showQueue && (
+          <section aria-live="polite">
+            <h2>Today's queue status</h2>
+
+            {!queue.length && (
+              <p>You have not checked in for an appointment today.</p>
+            )}
+
+            <div className="dashboard-grid">
+              {queue.map((entry, index) => (
+                <article
+                  className="dashboard-card"
+                  key={index}
+                >
+                  <h3>Queue number {entry.queue_number}</h3>
+                  <p>{entry.hospital_name}</p>
+                  <p>{entry.department_name}</p>
+                  <p>Date: {entry.appointment_date}</p>
+                  <p>
+                    <strong>
+                      {statusLabels[entry.status] || entry.status}
+                    </strong>
+                  </p>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         <aside className="information-notice">
           <h3>Important information</h3>

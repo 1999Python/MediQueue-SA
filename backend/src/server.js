@@ -7,7 +7,7 @@ const initialiseDatabase = require('./database/initialise');
 const authRoutes = require('./routes/authRoutes');
 const hospitalRoutes = require('./routes/hospitalRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
-
+const staffRoutes = require('./routes/staffRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -35,7 +35,7 @@ app.use('/api/hospitals', hospitalRoutes);
 
 // Appointment routes.
 app.use('/api/appointments', appointmentRoutes);
-
+app.use('/api/staff', staffRoutes);
 // Start the backend server.
 app.listen(PORT, () => {
     console.log(`MediQueue SA backend running on port ${PORT}`);
