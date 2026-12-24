@@ -6,7 +6,9 @@ const dataDirectory = path.join(__dirname, '../../data');
 
 fs.mkdirSync(dataDirectory, { recursive: true });
 
-const databasePath = path.join(dataDirectory, 'mediqueue.db');
+const databasePath = process.env.NODE_ENV === 'test'
+    ? ':memory:'
+    : path.join(dataDirectory, 'mediqueue.db');
 const db = new DatabaseSync(databasePath);
 
 db.exec('PRAGMA foreign_keys = ON;');

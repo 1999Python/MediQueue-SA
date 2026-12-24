@@ -37,6 +37,10 @@ app.use('/api/hospitals', hospitalRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/staff', staffRoutes);
 // Start the backend server.
-app.listen(PORT, () => {
-    console.log(`MediQueue SA backend running on port ${PORT}`);
-});
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log('MediQueue SA backend running on port ' + PORT);
+    });
+}
+
+module.exports = app;
