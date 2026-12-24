@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import LanguageSelector from '../components/LanguageSelector';
+import { User, Mail, Lock, UserPlus } from 'lucide-react';
 
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -6,6 +9,7 @@ import { useAuth } from '../context/AuthContext';
 export default function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -21,17 +25,17 @@ export default function RegisterPage() {
     setError('');
 
     if (!fullName.trim()) {
-      setError('Please enter your full name.');
+      setError(t('nameRequired'));
       return;
     }
 
     if (password.length < 8) {
-      setError('Password must contain at least 8 characters.');
+      setError(t('passwordHint'));
       return;
     }
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError(t('passwordMismatch'));
       return;
     }
 
@@ -47,7 +51,7 @@ export default function RegisterPage() {
       navigate('/login', {
         replace: true,
         state: {
-          message: 'Account created successfully. Please sign in.',
+          message: t('accountCreated'),
         },
       });
     } catch (err) {
@@ -62,13 +66,14 @@ export default function RegisterPage() {
       <section className="auth-card">
         <header className="auth-header">
           <h1>MediQueue SA</h1>
-          <p>Better access. Better care.</p>
+          <p>{t('tagline')}</p>
         </header>
+        <LanguageSelector />
 
-        <h2>Create a patient account</h2>
+        <h2>{t('registerTitle')}</h2>
 
         <p>
-          Register to book appointments and view your queue status.
+          {t('registerIntro')}
         </p>
 
         {error && (
@@ -79,7 +84,7 @@ export default function RegisterPage() {
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label htmlFor="fullName">Full name</label>
+            <label htmlFor="fullName"><User size={18} aria-hidden="true" /> {t('fullName')}</label>
 
             <input
               id="fullName"
@@ -87,13 +92,13 @@ export default function RegisterPage() {
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
               autoComplete="name"
-              placeholder="Enter your full name"
+              placeholder={t('fullName')}
               required
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="email">Email address</label>
+            <label htmlFor="email"><Mail size={18} aria-hidden="true" /> {t('email')}</label>
 
             <input
               id="email"
@@ -101,13 +106,13 @@ export default function RegisterPage() {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="email"
-              placeholder="Enter your email address"
+              placeholder={t('email')}
               required
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password"><Lock size={18} aria-hidden="true" /> {t('password')}</label>
 
             <input
               id="password"
@@ -121,7 +126,7 @@ export default function RegisterPage() {
             />
 
             <small id="password-hint">
-              Use at least 8 characters.
+              {t('passwordHint')}
             </small>
           </div>
 
@@ -146,23 +151,23 @@ export default function RegisterPage() {
               className="password-toggle"
               onClick={() => setShowPassword(!showPassword)}
             >
-              {showPassword ? 'Hide passwords' : 'Show passwords'}
+              {showPassword ? t('hidePassword') : t('showPassword')}
             </button>
           </div>
 
           <button
             type="submit"
-            className="primary-button"
+            className="primary-button icon-button"
             disabled={loading}
           >
-            {loading ? 'Creating account...' : 'Create account'}
+            <UserPlus size={20} aria-hidden="true" /> {loading ? t('loading') : t('register')}
           </button>
         </form>
 
         <div className="auth-footer">
           <p>
-            Already have an account?{' '}
-            <Link to="/login">Sign in</Link>
+            {t('existingAccount')}{' '}
+            <Link to="/login">{t('signIn')}</Link>
           </p>
         </div>
       </section>

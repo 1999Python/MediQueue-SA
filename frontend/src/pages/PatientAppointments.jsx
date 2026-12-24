@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import LanguageSelector from '../components/LanguageSelector';
+import { Hospital, Stethoscope, CalendarDays, CalendarClock, XCircle, CheckCircle, Home, Clock } from 'lucide-react';
 
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -7,6 +10,7 @@ import { apiRequest } from '../services/api';
 export default function PatientAppointments() {
   const { token } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   const [hospitals, setHospitals] = useState([]);
   const [departments, setDepartments] = useState([]);
@@ -108,7 +112,7 @@ export default function PatientAppointments() {
         token
       });
 
-      setMessage(data.message);
+      setMessage(rescheduling ? 'rescheduleSuccess' : 'bookingSuccess');
       setRescheduling(null);
       setSlotId('');
 
@@ -129,7 +133,7 @@ export default function PatientAppointments() {
 
   // Cancel an existing appointment.
   async function handleCancel(id) {
-    if (!window.confirm('Cancel this appointment?')) return;
+    if (!window.confirm(t('cancelQuestion'))) return;
 
     setBusy(true);
     setError('');
@@ -141,7 +145,7 @@ export default function PatientAppointments() {
         { method: 'PATCH', token }
       );
 
-      setMessage(data.message);
+      setMessage('cancelSuccess');
 
       if (rescheduling === id) {
         setRescheduling(null);
@@ -204,11 +208,11 @@ export default function PatientAppointments() {
       <header className="dashboard-header">
         <div>
           <h1>MediQueue SA</h1>
-          <p>Patient Appointments</p>
+          <p>{t('myAppointments')}</p>
         </div>
 
         <button
-          className="logout-button"
+          className="logout-button icon-button"
           onClick={() => navigate('/patient/dashboard')}
         >
           Dashboard
@@ -216,20 +220,21 @@ export default function PatientAppointments() {
       </header>
 
       <section className="dashboard-content">
-        {message && <p role="status">{message}</p>}
+        <LanguageSelector />
+        {message && <p role="status">{t(message)}</p>}
         {error && <p role="alert">{error}</p>}
 
         <article className="dashboard-card">
           <h2>
             {rescheduling
-              ? 'Reschedule appointment'
-              : 'Book an appointment'}
+              ? t('reschedule')
+              : t('bookAppointment')}
           </h2>
 
           <form className="appointment-form"
                 onSubmit={handleSubmit}>
 
-            <label htmlFor="hospital">Hospital</label>
+            <label htmlFor="hospital"><Hospital size={20} aria-hidden="true" /> {t('hospital')}</label>
             <select
               id="hospital"
               value={hospitalId}
@@ -237,7 +242,7 @@ export default function PatientAppointments() {
               disabled={busy || Boolean(rescheduling)}
               required
             >
-              <option value="">Select a hospital</option>
+              <option value="">{t('selectHospital')}</option>
               {hospitals.map(hospital => (
                 <option
                   key={hospital.hospital_id}
@@ -248,7 +253,7 @@ export default function PatientAppointments() {
               ))}
             </select>
 
-            <label htmlFor="department">Department</label>
+            <label htmlFor="department"><Stethoscope size={20} aria-hidden="true" /> {t('department')}</label>
             <select
               id="department"
               value={departmentId}
@@ -256,7 +261,7 @@ export default function PatientAppointments() {
               disabled={!hospitalId || busy || Boolean(rescheduling)}
               required
             >
-              <option value="">Select a department</option>
+              <option value="">{t('selectDepartment')}</option>
               {departments.map(department => (
                 <option
                   key={department.department_id}
@@ -267,7 +272,7 @@ export default function PatientAppointments() {
               ))}
             </select>
 
-            <label htmlFor="slot">Appointment date and time</label>
+            <label htmlFor="slot"><CalendarDays size={20} aria-hidden="true" /> {t('dateTime')}</label>
             <select
               id="slot"
               value={slotId}
@@ -275,7 +280,7 @@ export default function PatientAppointments() {
               disabled={!departmentId || busy}
               required
             >
-              <option value="">Select an available time</option>
+              <option value="">{t('selectTime')}</option>
               {slots.map(slot => (
                 <option key={slot.slot_id} value={slot.slot_id}>
                   {slot.appointment_date} | {slot.start_time}
@@ -285,15 +290,15 @@ export default function PatientAppointments() {
             </select>
 
             {departmentId && !slots.length && !busy && (
-              <p>No available appointment slots.</p>
+              <p>{t('noSlots')}</p>
             )}
 
-            <button type="submit" disabled={!slotId || busy}>
+            <button type="submit" className="icon-button" disabled={!slotId || busy}>
               {busy
-                ? 'Please wait...'
+                ? t('loading')
                 : rescheduling
-                  ? 'Confirm rescheduling'
-                  : 'Confirm booking'}
+                  ? t('confirmReschedule')
+                  : t('confirmBooking')}
             </button>
 
             {rescheduling && (
@@ -311,10 +316,10 @@ export default function PatientAppointments() {
           </form>
         </article>
 
-        <h2 id="my-appointments">My appointments</h2>
+        <h2 id="my-appointments">{t('myAppointments')}</h2>
 
         {!appointments.length && (
-          <p>No appointments found.</p>
+          <p>{t('noAppointments')}</p>
         )}
 
         <div className="dashboard-grid">
@@ -330,14 +335,14 @@ export default function PatientAppointments() {
                 className="dashboard-card"
                 key={appointment.appointment_id}
               >
-                <h3>{appointment.hospital_name}</h3>
+                <h3><Hospital size={22} aria-hidden="true" /> {appointment.hospital_name}</h3>
                 <p>{appointment.department_name}</p>
-                <p>Date: {appointment.appointment_date}</p>
+                <p><CalendarDays size={18} aria-hidden="true" /> {t('date')}: {appointment.appointment_date}</p>
                 <p>
-                  Time: {appointment.start_time}
+                  <Clock size={18} aria-hidden="true" /> {t('time')}: {appointment.start_time}
                   {' - '}{appointment.end_time}
                 </p>
-                <p>Status: {appointment.status.replaceAll('_', ' ')}</p>
+                <p>{t('status')}: {t(appointment.status)}</p>
 
                 {upcoming && (
                   <div className="appointment-actions">

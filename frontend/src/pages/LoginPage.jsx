@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import LanguageSelector from '../components/LanguageSelector';
+import { Mail, Lock, LogIn, UserPlus } from 'lucide-react';
 
 import { useState } from 'react';
 import {
@@ -10,6 +13,7 @@ import { useAuth } from '../context/AuthContext';
 export default function LoginPage({ staffPortal = false }) {
   const { login, logout } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const location = useLocation();
   const successMessage = location.state?.message;
 
@@ -38,8 +42,8 @@ export default function LoginPage({ staffPortal = false }) {
 
         setError(
           staffPortal
-            ? 'Please use the patient login portal.'
-            : 'Please use the hospital staff login portal.'
+            ? t('wrongPatientPortal')
+            : t('wrongStaffPortal')
         );
 
         return;
@@ -63,22 +67,23 @@ export default function LoginPage({ staffPortal = false }) {
       <section className="auth-card">
         <header className="auth-header">
           <h1>MediQueue SA</h1>
-          <p>Better access. Better care.</p>
+          <p>{t('tagline')}</p>
         </header>
+        <LanguageSelector />
 
         <h2>
-          {staffPortal ? 'Hospital staff login' : 'Patient login'}
+          {staffPortal ? t('staffLogin') : t('patientLogin')}
         </h2>
 
         <p>
           {staffPortal
-            ? 'Sign in to manage hospital appointments and patient queues.'
-            : 'Sign in to book appointments and view your queue status.'}
+            ? t('staffIntro')
+            : t('loginIntro')}
         </p>
 
         {successMessage && !staffPortal && (
           <div className="success-message" role="status">
-            {successMessage}
+            {t('accountCreated')}
           </div>
         )}
 
@@ -90,7 +95,7 @@ export default function LoginPage({ staffPortal = false }) {
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label htmlFor="email">Email address</label>
+            <label htmlFor="email"><Mail size={18} aria-hidden="true" /> {t('email')}</label>
 
             <input
               id="email"
@@ -98,13 +103,13 @@ export default function LoginPage({ staffPortal = false }) {
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="email"
-              placeholder="Enter your email address"
+              placeholder={t('email')}
               required
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password"><Lock size={18} aria-hidden="true" /> {t('password')}</label>
 
             <input
               id="password"
@@ -112,7 +117,7 @@ export default function LoginPage({ staffPortal = false }) {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               autoComplete="current-password"
-              placeholder="Enter your password"
+              placeholder={t('password')}
               required
             />
 
@@ -122,16 +127,16 @@ export default function LoginPage({ staffPortal = false }) {
               aria-controls="password"
               onClick={() => setShowPassword(!showPassword)}
             >
-              {showPassword ? 'Hide password' : 'Show password'}
+              {showPassword ? t('hidePassword') : t('showPassword')}
             </button>
           </div>
 
           <button
             type="submit"
-            className="primary-button"
+            className="primary-button icon-button"
             disabled={loading}
           >
-            {loading ? 'Signing in...' : 'Sign in'}
+            <LogIn size={20} aria-hidden="true" /> {loading ? t('loading') : t('signIn')}
           </button>
         </form>
 
@@ -139,22 +144,21 @@ export default function LoginPage({ staffPortal = false }) {
           {staffPortal ? (
             <>
               <p className="staff-note">
-                Authorised hospital personnel only.
-                Use your assigned staff account.
+                {t('staffNotice')}
               </p>
 
-              <Link to="/login">Return to patient login</Link>
+              <Link to="/login">{t('returnLogin')}</Link>
             </>
           ) : (
             <>
               <p>
-                New patient?{' '}
-                <Link to="/register">Create an account</Link>
+                {t('newPatient')}{' '}
+                <Link to="/register"><UserPlus size={18} aria-hidden="true" /> {t('register')}</Link>
               </p>
 
               <div className="portal-switch">
-                <p>Hospital employee?</p>
-                <Link to="/staff/login">Staff login</Link>
+                <p>{t('employee')}</p>
+                <Link to="/staff/login">{t('staffLogin')}</Link>
               </div>
             </>
           )}
