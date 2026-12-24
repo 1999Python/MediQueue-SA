@@ -114,7 +114,7 @@ try {
         ) DO NOTHING
     `);
 
-    for (let day = 1; day <= 7; day++) {
+    for (let day = 0; day <= 7; day++) {
         const date = new Date();
         date.setDate(date.getDate() + day);
 
